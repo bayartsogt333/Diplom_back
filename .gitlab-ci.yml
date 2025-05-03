@@ -1,0 +1,16 @@
+stages:
+  - deploy
+
+main:
+  only:
+    - main
+  stage: deploy
+  script:
+    - cp $ENV "$(pwd)/.env"
+    - docker login registry.fibo.cloud -p ${REGISTRY_FIBO_PASSWORD} -u ${REGISTRY_FIBO_USERNAME}
+    - docker build -t registry.fibo.cloud/adb/case-manager/dashboard .
+    - docker push registry.fibo.cloud/adb/case-manager/dashboard
+    - docker ps --quiet --filter="name=dashboard" | xargs --no-run-if-empty docker rm -f
+    - docker run -dt -p 3000:80 --restart always --name dashboard registry.fibo.cloud/adb/case-manager/dashboard
+  tags:
+    - cloudmn-casemanager
